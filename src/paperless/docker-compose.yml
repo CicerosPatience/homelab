@@ -27,7 +27,7 @@ services:
       - data:/usr/src/paperless/data
       - media:/usr/src/paperless/media
       - ./export:/usr/src/paperless/export
-      - ./consume:/usr/src/paperless/consume
+      - consume:/usr/src/paperless/consume
     environment:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBHOST: db
@@ -52,6 +52,12 @@ volumes:
       type: 'none'
       o: 'bind'
       device: ${APPDATA_LOCATION}/paperless/media
+  consume:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: ${APPDATA_LOCATION}/paperless/consume
   pgdata:
     driver: local
     driver_opts:
