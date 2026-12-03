@@ -1,0 +1,15 @@
+<subdomain>.{env.DOMAIN_NAME} {
+    reverse_proxy {env.CLUSTER_IP}:<host_port>
+
+    encode gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+    }
+
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+}
