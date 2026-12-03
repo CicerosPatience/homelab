@@ -1,0 +1,69 @@
+name: Validate Homelab
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-src:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python3 scripts/validate.py
+
+  docker-compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Docker Compose configs
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tmp_env=$(mktemp)
+          trap 'rm -f "$tmp_env"' EXIT
+
+          for file in src/*/docker-compose.yml; do
+            echo "Validating $file"
+            : > "$tmp_env"
+            vars=$(grep -oE '\$\{[A-Za-z_][A-Za-z0-9_]*' "$file" | sed 's/^\${//' | sort -u || true)
+            for var in $vars; do
+              case "$var" in
+                *PORT*|*UID*|*GID*)
+                  echo "${var}=1000" >> "$tmp_env"
+                  ;;
+                *LOCATION*)
+                  echo "${var}=/tmp/dummy" >> "$tmp_env"
+                  ;;
+                *)
+                  echo "${var}=dummy" >> "$tmp_env"
+                  ;;
+              esac
+            done
+            docker compose --env-file "$tmp_env" -f "$file" config --quiet
+          done
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck scripts/*.sh

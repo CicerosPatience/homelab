@@ -62,4 +62,5 @@ ansible.cfg            # Ansible configuration
 - **Never commit secrets:** Do not commit real API tokens, passwords, private LAN IPs, or personal domain names. Always use `${VAR}` in Compose and `{env.VAR}` in Caddyfiles.
 - **Report required env vars:** Whenever you add or update a `docker-compose.yml` or `Caddyfile`, list any new or changed environment variables in your response so they can be added in Portainer or the Caddy LXC.
 - **Check for conflicts:** Verify no host port or subdomain collides with existing entries in `src/`.
+- **Run validation after `src/` edits:** After any changes to `src/`, run `python3 scripts/validate.py` and ensure it passes before finishing.
 - **Do not run live infra changes:** Never execute `ansible-playbook` or remote deployment commands against homelab hosts without explicit user confirmation (and prefer `--syntax-check` / `--check --diff` first when working on Ansible).
