@@ -44,6 +44,7 @@ NON_SECRET_SUFFIX_RE = re.compile(
     r"_(?:FILE|PATH|DIR|URL|ENABLED|TIMEOUT|EXPIRY|EXPIRE|LENGTH|HEADER|NAME)$",
     re.IGNORECASE,
 )
+NON_SECRET_BOOL_VALUES = {"true", "false"}
 PARAM_VALUE_RE = re.compile(r"\$\{[^}]+\}|\{env\.[^}]+\}")
 PORT_RANGE_RE = re.compile(r"^(\d+)-(\d+)$")
 
@@ -328,7 +329,7 @@ def validate_secrets_and_ips(errors: list[str]) -> int:
             if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
                 value = value[1:-1].strip()
 
-            if not value:
+            if not value or value.lower() in NON_SECRET_BOOL_VALUES:
                 continue
 
             if not PARAM_VALUE_RE.search(value):
