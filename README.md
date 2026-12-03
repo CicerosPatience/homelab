@@ -59,6 +59,7 @@ src/<service>/
   Caddyfile            # Caddy reverse proxy block for this service
 scripts/
   validate.py          # Local validation for src/ (YAML, ports, Caddyfiles, secrets)
+  validate_pr_title.py # Conventional Commit PR title validator
   *.sh / *.ps1         # Bootstrap scripts
 playbooks/             # Legacy Ansible playbooks (may be stale)
 roles/                 # Legacy Ansible roles (may be stale)
