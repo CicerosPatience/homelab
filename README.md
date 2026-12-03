@@ -19,7 +19,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | [`adventurelog`](src/adventurelog/) | `adventurelog` | `9866` (`${FRONTEND_EXPOSED_PORT}`), `8669` (`${BACKEND_EXPOSED_PORT}`) | Migrated |
 | [`audiobookshelf`](src/audiobookshelf/) | `audiobookshelf` | `13378` (`${EXPOSE_PORT}`) | Migrated |
 | [`authentik`](src/authentik/) | `auth` | `7080` (`${EXPOSE_PORT}`) | Migrated |
-| [`devtools`](src/devtools/) | `devtools` | `5020` | Portainer only |
+| [`devtools`](src/devtools/) | `devtools` | `5020` | Migrated |
 | [`feishin`](src/feishin/) | `music` | `47079` | Migrated |
 | [`forgejo`](src/forgejo/) | `forge` | `3053` (HTTP), `2222` (SSH) | Migrated |
 | [`home_assistant`](src/home_assistant/) | `homeassistant` | `8123` (`network_mode: host`) | Migrated |
