@@ -7,7 +7,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 - **Hypervisor:** Proxmox VE
 - **Docker LXC (`{env.CLUSTER_IP}`):** Runs **Portainer**, which pulls `docker-compose.yml` stacks from `src/` and injects environment variables and secrets at deploy time (never committed to git).
 - **Caddy LXC:** Runs **Caddy** on the same Proxmox host as the reverse proxy, using per-service `Caddyfile` blocks from `src/` with Cloudflare DNS-01 TLS.
-- **External Infrastructure:** Proxmox VE, Proxmox Backup Server, Synology NAS, Technitium DNS, and WireGuard Dashboard are proxied through Caddy using dedicated host IP environment variables.
+- **External Infrastructure:** Proxmox VE, Proxmox Backup Server, RustDesk, Synology NAS, Technitium DNS, and WireGuard Dashboard are proxied through Caddy using dedicated host IP environment variables.
 
 ## Service Registry
 
@@ -16,7 +16,6 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | Service | Subdomain(s) | Host Port(s) (`CLUSTER_IP`) | Status |
 | :--- | :--- | :--- | :--- |
 | [`actual_budget`](src/actual_budget/) | `budget` | `8304` (`${EXPOSE_PORT}`) | Migrated |
-| [`adventurelog`](src/adventurelog/) | `adventurelog` | `9866` (`${FRONTEND_EXPOSED_PORT}`), `8669` (`${BACKEND_EXPOSED_PORT}`) | Migrated |
 | [`audiobookshelf`](src/audiobookshelf/) | `audiobookshelf` | `13378` (`${EXPOSE_PORT}`) | Migrated |
 | [`authentik`](src/authentik/) | `auth` | `7080` | Migrated |
 | [`devtools`](src/devtools/) | `devtools` | `5020` | Migrated |
@@ -35,8 +34,6 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | [`plex`](src/plex/) | `plex` | `32400` (`network_mode: host`) | Migrated |
 | [`portainer`](src/portainer/) | `portainer`, `whoami.portainer` | `9443`, `2001` | Portainer only |
 | [`romm`](src/romm/) | `romm` | `7456` | Migrated |
-| [`rustdesk`](src/rustdesk/) | `rustdesk` | `21115–21119` (TCP), `21116` (UDP) | Migrated |
-| [`searxng`](src/searxng/) | `search` | `5147` | Portainer only |
 | [`syncthing`](src/syncthing/) | `sync` | `8384` (`network_mode: host`) | Migrated |
 | [`uptime-kuma`](src/uptime-kuma/) | `uptimekuma`, `status` | `3001` | Migrated |
 | [`vaultwarden`](src/vaultwarden/) | `vaultwarden` | `4258` | Migrated |
@@ -47,6 +44,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | :--- | :--- | :--- |
 | [`proxmox`](src/proxmox/) | `proxmox` | `{env.PROXMOX_IP}:8006` |
 | [`proxmox-backup`](src/proxmox-backup/) | `pbs` | `{env.PBS_IP}:8007` |
+| [`rustdesk`](src/rustdesk/) | `rustdesk` | `{env.RUSTDESK_IP}:21118` (`/ws/id`), `{env.RUSTDESK_IP}:21119` (`/ws/relay`) |
 | [`synology`](src/synology/) | `dsm` | `{env.NAS_IP}:5001` |
 | [`technitium_dns`](src/technitium_dns/) | `dns` | `{env.TECHNITIUM_DNS_IP}:5380` |
 | [`wireguard`](src/wireguard/) | `vpndash` | `{env.WIREGUARD_IP}:10086` |
