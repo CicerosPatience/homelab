@@ -8,7 +8,7 @@ This repository defines Andrew's homelab infrastructure. **`src/` is the active 
 - **Docker LXC:** Runs **Portainer**, which pulls stack definitions (`docker-compose.yml`) from this repository. Environment variables and secrets are configured in Portainer — never committed to git.
 - **Caddy LXC:** Runs **Caddy** on the same Proxmox host as the reverse proxy, using per-service `Caddyfile` definitions from `src/` with Cloudflare DNS-01 TLS.
 - **Migration in progress:** Docker stacks were originally created manually in Portainer and are actively being migrated into `src/<service>/docker-compose.yml`. Because of this:
-  - Some Docker service folders currently contain **only a `Caddyfile`** (not yet migrated from Portainer): `mealie`, `ollama`, `omnitools`, `portainer`, `searxng`.
+  - Some Docker service folders currently contain **only a `Caddyfile`** (not yet migrated from Portainer): `ollama`, `omnitools`, `portainer`, `searxng`.
   - Other **`Caddyfile`-only** folders proxy external / non-Docker infrastructure: `proxmox`, `proxmox-backup`, `synology`, `technitium_dns`, `wireguard`.
 - **Legacy Ansible (`inventory.yml`, `playbooks/`, `roles/`, `scripts/`):** Older host automation that is **partially out of date** (for example, `zues` is no longer a Windows PC). Do not assume Ansible inventories or playbooks reflect current live hosts unless the user explicitly confirms.
 

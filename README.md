@@ -25,7 +25,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | [`home_assistant`](src/home_assistant/) | `homeassistant` | `8123` (`network_mode: host`) | Migrated |
 | [`immich`](src/immich/) | `photos` | `2283` | Migrated |
 | [`karakeep`](src/karakeep/) | `karakeep` | `3022` | Migrated |
-| [`mealie`](src/mealie/) | `mealie` | `9925` | Portainer only |
+| [`mealie`](src/mealie/) | `mealie` | `9925` | Migrated |
 | [`memos`](src/memos/) | `memos` | `5230` | Migrated |
 | [`navidrome`](src/navidrome/) | `navidrome` | `26856` | Migrated |
 | [`ntfy`](src/ntfy/) | `ntfy` | `3017` | Migrated |
