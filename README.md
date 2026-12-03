@@ -23,7 +23,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | [`feishin`](src/feishin/) | `music` | `47079` | Migrated |
 | [`forgejo`](src/forgejo/) | `forge` | `3053` (HTTP), `2222` (SSH) | Migrated |
 | [`home_assistant`](src/home_assistant/) | `homeassistant` | `8123` (`network_mode: host`) | Migrated |
-| [`immich`](src/immich/) | `photos` | `2283` | Portainer only |
+| [`immich`](src/immich/) | `photos` | `2283` | Migrated |
 | [`karakeep`](src/karakeep/) | `karakeep` | `3022` | Portainer only |
 | [`mealie`](src/mealie/) | `mealie` | `9925` | Portainer only |
 | [`memos`](src/memos/) | `memos` | `5230` | Migrated |
