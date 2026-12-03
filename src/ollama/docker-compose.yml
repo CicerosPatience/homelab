@@ -1,0 +1,59 @@
+services:
+  ollama:
+    image: docker.io/ollama/ollama:0.40.18
+    container_name: ollama
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    ports:
+      - "11434:11434"
+    volumes:
+      - ${APPDATA_LOCATION}/ollama/ollama:/root/.ollama:rw
+    tty: true
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 1h
+      OLLAMA_HOST: 0.0.0.0
+      TZ: ${TZ}
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 10G
+        reservations:
+          devices:
+            - capabilities: ["gpu"]
+
+  ollama-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    container_name: ollama_webui
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    volumes:
+      - ${APPDATA_LOCATION}/ollama/ollama-webui:/app/backend/data:rw
+    depends_on:
+      ollama:
+        condition: service_healthy
+    ports:
+      - "8271:8080"
+    environment:
+      OLLAMA_BASE_URLS: http://ollama:11434
+      WEBUI_AUTH: true
+      WEBUI_NAME: Ollama
+      WEBUI_URL: https://ollama.${DOMAIN_NAME}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      TZ: ${TZ}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped

@@ -29,7 +29,7 @@ Infrastructure-as-code repository for Andrew's homelab. **`src/` is the active s
 | [`memos`](src/memos/) | `memos` | `5230` | Migrated |
 | [`navidrome`](src/navidrome/) | `navidrome` | `26856` | Migrated |
 | [`ntfy`](src/ntfy/) | `ntfy` | `3017` | Migrated |
-| [`ollama`](src/ollama/) | `ollama`, `api.ollama` | `8271`, `11434` | Portainer only |
+| [`ollama`](src/ollama/) | `ollama`, `api.ollama` | `8271`, `11434` | Migrated |
 | [`omnitools`](src/omnitools/) | `omnitools` | `5021` | Portainer only |
 | [`paperless`](src/paperless/) | `paperless` | `13068` | Migrated |
 | [`plex`](src/plex/) | `plex` | `32400` (`network_mode: host`) | Migrated |
