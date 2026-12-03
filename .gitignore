@@ -16,11 +16,13 @@ __pycache__/
 *.pyc
 .venv/
 
-# Editor & OS
+# Editor, OS & temp files
 .DS_Store
 Thumbs.db
 *.swp
 *~
+*.log
+*.tmp
 .idea/
 .history/
 .vscode/*

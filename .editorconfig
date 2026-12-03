@@ -20,8 +20,11 @@ indent_size = 4
 [*.ps1]
 indent_size = 4
 
-[*.{cs,csproj,sln}]
+[*.{cs,csproj}]
 indent_size = 4
+
+[*.sln]
+indent_style = tab
 
 [*.md]
 trim_trailing_whitespace = false
