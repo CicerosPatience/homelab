@@ -32,10 +32,11 @@ Start from [docker-compose.yml.tmpl](./resources/docker-compose.yml.tmpl) (or re
 - **Match proxy ports:** Ensure the host port in `ports:` (or `network_mode: host`) matches the port targeted in `src/<service>/Caddyfile`.
 
 ### 3. Create or Verify `src/<service>/Caddyfile`
-If the service does not already have a `Caddyfile` (or needs updates), use [Caddyfile.tmpl](./resources/Caddyfile.tmpl):
-- Use `<subdomain>.{env.DOMAIN_NAME}` and `reverse_proxy {env.CLUSTER_IP}:<host_port>`.
-- Include `encode gzip`, standard security headers (`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` — skip or relax `X-Frame-Options` to `SAMEORIGIN` if the app requires iframes), and the Cloudflare DNS-01 `tls` block.
-- Format with 4-space indentation and end with a trailing newline.
+- **When migrating an existing service:** Leave its working `Caddyfile` unchanged unless the host port changed or the user explicitly asks to update it.
+- **When adding a new service (or updating on request):** Use [Caddyfile.tmpl](./resources/Caddyfile.tmpl):
+  - Use `<subdomain>.{env.DOMAIN_NAME}` and `reverse_proxy {env.CLUSTER_IP}:<host_port>`.
+  - Include `encode gzip`, standard security headers (`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` — skip or relax `X-Frame-Options` to `SAMEORIGIN` if the app requires iframes), and the Cloudflare DNS-01 `tls` block.
+  - Format with 4-space indentation and end with a trailing newline.
 
 ### 4. Update Repository Registries
 - **`README.md`:** Update the **Docker Services** table (flip `Portainer only` to `Migrated` and note any extra non-HTTP ports, or insert a new row in alphabetical order).
@@ -49,6 +50,6 @@ python3 scripts/validate.py
 ```
 
 ### 6. Report Portainer & Caddy Env Var Checklist
-End your response with a clear checklist of:
+End your response with a clear checklist (reporting variable **names only** — never echo secret values such as passwords, tokens, or API keys from user-provided Portainer exports):
 - **Portainer Stack Environment Variables:** Split into shared variables (already in `.env.example`, e.g., `APPDATA_LOCATION`, `DOMAIN_NAME`, `TZ`) vs. **service-specific secrets/variables** the user must set in the Portainer stack UI before deploying.
 - **Caddy LXC Updates:** Note whether `src/<service>/Caddyfile` is new or changed and needs to be synced/reloaded on the Caddy LXC.
