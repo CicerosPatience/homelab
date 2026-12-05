@@ -1,7 +1,19 @@
+# Remote SSH execution:
+#   ansible-playbook playbooks/zeus.yml --ask-become-pass
+# Local execution on zeus:
+#   ansible-playbook playbooks/zeus.yml -c local --ask-become-pass
+
+linux:
+  hosts:
+    zeus:
+      ansible_host: zeus.olympus
+  vars:
+    ansible_user: andrew
+    ansible_connection: ssh
+    ansible_python_interpreter: /usr/bin/python3
+
 windows:
   hosts:
-    zues:
-      ansible_host: zues.olympus
     hermes:
       ansible_host: hermes.olympus
   vars:

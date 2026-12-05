@@ -1,0 +1,13 @@
+---
+- name: Install libvirt and QEMU virtualization packages
+  community.general.pacman:
+    name: "{{ arch_libvirt_packages }}"
+    state: present
+  become: true
+
+- name: Enable libvirt services and sockets
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ arch_libvirt_units }}"
+  become: true

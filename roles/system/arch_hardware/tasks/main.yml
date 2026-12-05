@@ -1,0 +1,45 @@
+---
+- name: Install LTS kernel and kernel headers for DKMS modules
+  community.general.pacman:
+    name: "{{ arch_hardware_kernel_packages }}"
+    state: present
+  when: arch_hardware_kernel_packages | length > 0
+  become: true
+
+- name: Install NVIDIA and CUDA packages
+  community.general.pacman:
+    name: "{{ arch_hardware_nvidia_packages }}"
+    state: present
+  when: arch_hardware_nvidia_packages | length > 0
+  become: true
+
+- name: Install hardware driver and utility AUR packages via yay
+  kewlfft.aur.aur:
+    name: "{{ arch_hardware_aur_packages }}"
+    use: yay
+    state: present
+  when: arch_hardware_aur_packages | length > 0
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Ensure /etc/udev/rules.d exists
+  ansible.builtin.file:
+    path: /etc/udev/rules.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy custom udev rules for HID and YARG USB controllers
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/udev/rules.d/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - 69-hid.rules
+    - 99-yarg-libusb.rules
+  notify: Reload udev rules
+  become: true

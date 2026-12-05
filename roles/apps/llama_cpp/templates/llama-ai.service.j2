@@ -1,0 +1,17 @@
+[Unit]
+Description=llama-server Multi-Model Router (Qwen 3.5 9B + Qwen 3.6 35B-A3B)
+After=network-online.target
+
+[Service]
+Type=simple
+Environment="LD_LIBRARY_PATH=%h/.local/src/llama.cpp/build/bin:/opt/cuda/lib64"
+ExecStart=%h/.local/src/llama.cpp/build/bin/llama-server \
+  --models-preset %h/.config/llama.cpp/models.ini \
+  --models-max 1 \
+  --host {{ llama_cpp_host }} \
+  --port {{ llama_cpp_port }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

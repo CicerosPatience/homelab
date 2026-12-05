@@ -1,0 +1,230 @@
+---
+- name: Set system hostname
+  ansible.builtin.hostname:
+    name: "{{ arch_hostname }}"
+  become: true
+
+- name: Ensure local hostname entry in /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s+'
+    line: "127.0.1.1  {{ arch_hostname }}"
+    state: present
+  become: true
+
+- name: Set system timezone
+  community.general.timezone:
+    name: "{{ arch_timezone }}"
+  become: true
+
+- name: Enable locale in /etc/locale.gen
+  ansible.builtin.lineinfile:
+    path: /etc/locale.gen
+    regexp: "^#?{{ arch_locale | regex_escape }}\\s+UTF-8"
+    line: "{{ arch_locale }} UTF-8"
+    state: present
+  notify: Generate locales
+  become: true
+
+- name: Configure /etc/locale.conf
+  ansible.builtin.template:
+    src: locale.conf.j2
+    dest: /etc/locale.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Configure /etc/vconsole.conf
+  ansible.builtin.copy:
+    content: "KEYMAP={{ arch_vconsole_keymap }}\n"
+    dest: /etc/vconsole.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Ensure primary user belongs to base groups
+  ansible.builtin.user:
+    name: "{{ primary_user }}"
+    groups: "{{ primary_user_base_groups }}"
+    append: true
+  become: true
+
+- name: Allow primary user passwordless pacman for non-interactive yay AUR installs
+  ansible.builtin.copy:
+    content: "{{ primary_user }} ALL=(root) NOPASSWD: /usr/bin/pacman\n"
+    dest: /etc/sudoers.d/10-ansible-pacman
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+  become: true
+
+- name: Enable pacman aesthetic and parallel download options
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    insertafter: '^\[options\]'
+    state: present
+  loop:
+    - { regexp: '^#?\s*Color\b', line: 'Color' }
+    - { regexp: '^#?\s*ILoveCandy\b', line: 'ILoveCandy' }
+    - { regexp: '^#?\s*VerbosePkgLists\b', line: 'VerbosePkgLists' }
+    - { regexp: '^#?\s*ParallelDownloads\s*=', line: 'ParallelDownloads = 5' }
+  become: true
+
+- name: Ensure [multilib] repository is enabled in /etc/pacman.conf
+  ansible.builtin.replace:
+    path: /etc/pacman.conf
+    regexp: '^#\[multilib\]\n#Include\s*=\s*/etc/pacman\.d/mirrorlist'
+    replace: "[multilib]\nInclude = /etc/pacman.d/mirrorlist"
+  become: true
+
+- name: Deploy hardened paccache systemd unit and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - paccache.service
+    - paccache.timer
+  notify: Reload systemd
+  become: true
+
+- name: Flush handlers before enabling timers
+  ansible.builtin.meta: flush_handlers
+
+- name: Configure SDDM autologin session
+  ansible.builtin.template:
+    src: sddm.conf.j2
+    dest: /etc/sddm.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Ensure data drive mount directories exist
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+  loop: "{{ arch_data_mounts }}"
+  become: true
+
+- name: Configure persistent data mounts in /etc/fstab
+  ansible.posix.mount:
+    path: "{{ item.path }}"
+    src: "{{ item.src }}"
+    fstype: "{{ item.fstype }}"
+    opts: "{{ item.opts | default('defaults,nofail') }}"
+    dump: "{{ item.dump | default('0') }}"
+    passno: "{{ item.passno | default('1') }}"
+    state: present
+  loop: "{{ arch_data_mounts }}"
+  become: true
+
+- name: Enable core system services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ arch_core_services }}"
+  become: true
+
+- name: Enable core system timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ arch_core_timers }}"
+  become: true
+
+- name: Ensure /etc/ssh/sshd_config.d directory exists when sshd enabled
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: arch_enable_sshd | bool
+  become: true
+
+- name: Deploy baseline sshd hardening configuration
+  ansible.builtin.copy:
+    content: "PermitRootLogin no\n"
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: arch_enable_sshd | bool
+  notify: Reload sshd
+  become: true
+
+- name: Enable sshd service when configured
+  ansible.builtin.systemd_service:
+    name: sshd.service
+    enabled: true
+  when: arch_enable_sshd | bool
+  become: true
+
+- name: Inspect current NetworkManager zone for wired connection
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - -g
+      - connection.zone
+      - connection
+      - show
+      - "{{ arch_network_connection }}"
+  register: arch_base_nm_zone
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Set NetworkManager firewall zone on wired connection
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - connection
+      - modify
+      - "{{ arch_network_connection }}"
+      - connection.zone
+      - "{{ arch_network_firewall_zone }}"
+  when:
+    - arch_base_nm_zone.rc == 0
+    - arch_base_nm_zone.stdout | trim != arch_network_firewall_zone
+  changed_when: true
+  become: true
+
+- name: Inspect current IPv4 DNS for wired connection
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - -g
+      - ipv4.dns
+      - connection
+      - show
+      - "{{ arch_network_connection }}"
+  register: arch_base_nm_dns
+  changed_when: false
+  failed_when: false
+  when: arch_lan_dns_ip | length > 0
+  become: true
+
+- name: Set LAN IPv4 DNS on wired connection
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - connection
+      - modify
+      - "{{ arch_network_connection }}"
+      - ipv4.dns
+      - "{{ arch_lan_dns_ip }}"
+  when:
+    - arch_lan_dns_ip | length > 0
+    - arch_base_nm_dns.rc is defined
+    - arch_base_nm_dns.rc == 0
+    - arch_base_nm_dns.stdout | trim != arch_lan_dns_ip
+  changed_when: true
+  become: true

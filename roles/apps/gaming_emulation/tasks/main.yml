@@ -1,0 +1,78 @@
+---
+- name: Install native gaming and flatpak packages
+  community.general.pacman:
+    name: "{{ gaming_native_packages }}"
+    state: present
+  when: gaming_native_packages | length > 0
+  become: true
+
+- name: Install gaming and ROM utility AUR packages via yay
+  kewlfft.aur.aur:
+    name: "{{ gaming_aur_packages }}"
+    use: yay
+    state: present
+  when: gaming_aur_packages | length > 0
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Ensure Flathub remote is configured for system and user scopes
+  community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: "{{ item }}"
+    state: present
+  loop:
+    - system
+    - user
+  become: true
+  become_user: "{{ primary_user if item == 'user' else 'root' }}"
+
+- name: Ensure Emulation directory structure exists
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0755"
+  loop:
+    - "{{ gaming_emulation_root }}"
+    - "{{ gaming_emulation_root }}/bios"
+    - "{{ gaming_emulation_root }}/hdpacks"
+    - "{{ gaming_emulation_root }}/storage"
+    - "{{ gaming_emulation_root }}/texturepacks"
+    - "{{ gaming_emulation_root }}/tools"
+    - "{{ gaming_applications_dir }}"
+  become: true
+
+- name: Check whether external Emulation storage root is mounted
+  ansible.builtin.stat:
+    path: "{{ gaming_emulation_storage_root }}"
+  register: gaming_storage_stat
+
+- name: Link Emulation roms and saves to external storage when mounted
+  ansible.builtin.file:
+    src: "{{ gaming_emulation_storage_root }}/{{ item }}"
+    dest: "{{ gaming_emulation_root }}/{{ item }}"
+    state: link
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+  loop:
+    - roms
+    - saves
+  when: gaming_storage_stat.stat.exists
+  become: true
+
+- name: Check whether EmuDeck AppImage exists
+  ansible.builtin.stat:
+    path: "{{ gaming_applications_dir }}/EmuDeck.AppImage"
+  register: emudeck_appimage_stat
+
+- name: Download EmuDeck AppImage when missing
+  ansible.builtin.get_url:
+    url: "{{ gaming_emudeck_download_url }}"
+    dest: "{{ gaming_applications_dir }}/EmuDeck.AppImage"
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0755"
+  when: not emudeck_appimage_stat.stat.exists
+  become: true

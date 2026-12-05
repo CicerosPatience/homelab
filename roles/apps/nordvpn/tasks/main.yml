@@ -1,0 +1,21 @@
+---
+- name: Install NordVPN AUR packages via yay
+  kewlfft.aur.aur:
+    name: "{{ nordvpn_packages }}"
+    use: yay
+    state: present
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Add primary user to nordvpn group
+  ansible.builtin.user:
+    name: "{{ primary_user }}"
+    groups: nordvpn
+    append: true
+  become: true
+
+- name: Enable nordvpnd service
+  ansible.builtin.systemd_service:
+    name: nordvpnd.service
+    enabled: true
+  become: true

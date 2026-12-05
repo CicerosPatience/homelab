@@ -1,0 +1,16 @@
+{% for m in llama_cpp_models %}
+[{{ m.name }}]
+model = {{ llama_cpp_models_dir }}/{{ m.file }}
+n-gpu-layers = {{ m.n_gpu_layers }}
+ctx-size = {{ m.ctx_size }}
+cache-type-k = {{ m.cache_type_k }}
+cache-type-v = {{ m.cache_type_v }}
+flash-attn = {{ m.flash_attn }}
+{% if m.threads is defined %}
+threads = {{ m.threads }}
+{% endif %}
+jinja = {{ m.jinja | lower }}
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}

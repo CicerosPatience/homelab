@@ -1,0 +1,54 @@
+---
+- name: Ensure firewalld is installed
+  community.general.pacman:
+    name: firewalld
+    state: present
+  become: true
+
+- name: Ensure firewalld service is enabled and started
+  ansible.builtin.systemd_service:
+    name: firewalld.service
+    enabled: true
+    state: started
+  become: true
+
+- name: Ensure /etc/firewalld/services directory exists
+  ansible.builtin.file:
+    path: /etc/firewalld/services
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy custom sunshine firewalld service definition
+  ansible.builtin.copy:
+    src: sunshine.xml
+    dest: /etc/firewalld/services/sunshine.xml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload firewalld
+  become: true
+
+- name: Flush handlers so firewalld recognizes custom services
+  ansible.builtin.meta: flush_handlers
+
+- name: Bind interface to firewalld zone
+  ansible.posix.firewalld:
+    zone: "{{ arch_firewall_zone }}"
+    interface: "{{ arch_firewall_interface }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  become: true
+
+- name: Enable allowed services in firewalld zone
+  ansible.posix.firewalld:
+    zone: "{{ arch_firewall_zone }}"
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ arch_firewall_services }}"
+  become: true

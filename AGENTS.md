@@ -10,7 +10,9 @@ This repository defines Andrew's homelab infrastructure. **`src/` is the active 
 - **Migration in progress:** Docker stacks were originally created manually in Portainer and are actively being migrated into `src/<service>/docker-compose.yml`. Because of this:
   - Some Docker service folders currently contain **only a `Caddyfile`** (not yet migrated from Portainer): `ollama`, `omnitools`, `portainer`, `searxng`.
   - Other **`Caddyfile`-only** folders proxy external / non-Docker infrastructure: `proxmox`, `proxmox-backup`, `synology`, `technitium_dns`, `wireguard`.
-- **Legacy Ansible (`inventory.yml`, `playbooks/`, `roles/`, `scripts/`):** Older host automation that is **partially out of date** (for example, `zues` is no longer a Windows PC). Do not assume Ansible inventories or playbooks reflect current live hosts unless the user explicitly confirms.
+- **Ansible (`inventory.yml`, `host_vars/`, `playbooks/`, `roles/`, `scripts/`):**
+  - `zeus` (renamed from `zues`) is actively managed as an EndeavourOS/Arch Linux workstation via `playbooks/zeus.yml` (`system/arch_*` and `apps/*` roles), supporting both local (`-c local`) and remote SSH execution.
+  - Windows Ansible roles (`roles/system/windows_*`, `roles/apps/winget`) and `playbooks/hermes.yml` remain in place for `hermes`, though older Windows/Ubuntu items may still be partially stale.
 
 ## Repository Layout
 
@@ -18,10 +20,12 @@ This repository defines Andrew's homelab infrastructure. **`src/` is the active 
 src/<service>/
   docker-compose.yml   # Portainer stack definition (for migrated Docker services)
   Caddyfile            # Caddy reverse proxy block for this service
-playbooks/             # Legacy Ansible playbooks (may be stale)
-roles/                 # Legacy Ansible roles (may be stale)
-scripts/               # Bootstrap scripts (Ubuntu control node, Windows node)
-inventory.yml          # Legacy Ansible inventory (may be stale)
+host_vars/             # Host-specific Ansible variables (e.g., zeus.yml)
+playbooks/             # Ansible playbooks (zeus.yml, hermes.yml)
+roles/                 # Ansible roles (system/arch_*, system/windows_*, apps/*)
+scripts/               # Validation and bootstrap scripts (Arch, Ubuntu, Windows)
+inventory.yml          # Ansible inventory (linux & windows groups)
+requirements.yml       # Ansible Galaxy collections
 ansible.cfg            # Ansible configuration
 ```
 

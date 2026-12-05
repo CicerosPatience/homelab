@@ -1,0 +1,106 @@
+---
+- name: Manage ~/.bash_profile local bin PATH and bashrc sourcing
+  ansible.builtin.blockinfile:
+    path: "/home/{{ primary_user }}/.bash_profile"
+    create: true
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: bash_profile"
+    block: |
+      [[ -f ~/.bashrc ]] && . ~/.bashrc
+      if [ -d "$HOME/.local/bin" ]; then export PATH="$PATH:$HOME/.local/bin" ; fi
+  become: true
+
+- name: Configure non-secret global git settings
+  community.general.git_config:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    scope: global
+    state: present
+  loop:
+    - { name: http.lowSpeedLimit, value: "1000" }
+    - { name: http.lowSpeedTime, value: "60" }
+    - { name: http.postBuffer, value: "524288000" }
+    - { name: filter.lfs.clean, value: "git-lfs clean -- %f" }
+    - { name: filter.lfs.smudge, value: "git-lfs smudge -- %f" }
+    - { name: filter.lfs.process, value: "git-lfs filter-process" }
+    - { name: filter.lfs.required, value: "true" }
+    - { name: user.name, value: "{{ workstation_git_user_name }}" }
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Inspect global git credential helpers for GitHub
+  ansible.builtin.command:
+    argv:
+      - git
+      - config
+      - --global
+      - --get-all
+      - "credential.{{ item }}.helper"
+  loop:
+    - https://github.com
+    - https://gist.github.com
+  register: git_credential_helper_checks
+  changed_when: false
+  failed_when: false
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Reset multi-value git credential helper before setting gh helper
+  ansible.builtin.command:
+    argv:
+      - git
+      - config
+      - --global
+      - --replace-all
+      - "credential.{{ item.item }}.helper"
+      - ""
+  loop: "{{ git_credential_helper_checks.results }}"
+  when: "'!/usr/bin/gh auth git-credential' not in (item.stdout_lines | default([]))"
+  changed_when: true
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Add gh auth git-credential helper for GitHub
+  ansible.builtin.command:
+    argv:
+      - git
+      - config
+      - --global
+      - --add
+      - "credential.{{ item.item }}.helper"
+      - "!/usr/bin/gh auth git-credential"
+  loop: "{{ git_credential_helper_checks.results }}"
+  when: "'!/usr/bin/gh auth git-credential' not in (item.stdout_lines | default([]))"
+  changed_when: true
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Configure git user.email when provided
+  community.general.git_config:
+    name: user.email
+    value: "{{ workstation_git_user_email }}"
+    scope: global
+    state: present
+  when: workstation_git_user_email | length > 0
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Ensure user autostart directory exists
+  ansible.builtin.file:
+    path: "/home/{{ primary_user }}/.config/autostart"
+    state: directory
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0755"
+  become: true
+
+- name: Deploy 1Password autostart desktop entry
+  ansible.builtin.copy:
+    src: com.onepassword.OnePassword.desktop
+    dest: "/home/{{ primary_user }}/.config/autostart/com.onepassword.OnePassword.desktop"
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0644"
+  become: true

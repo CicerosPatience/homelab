@@ -1,0 +1,11 @@
+---
+primary_user: andrew
+llama_cpp_repo: "https://github.com/ggml-org/llama.cpp.git"
+llama_cpp_src_dir: "/home/{{ primary_user }}/.local/src/llama.cpp"
+llama_cpp_config_dir: "/home/{{ primary_user }}/.config/llama.cpp"
+llama_cpp_models_dir: "/home/{{ primary_user }}/.local/share/models"
+llama_cpp_host: "127.0.0.1"
+llama_cpp_port: 8081
+llama_cpp_update: false
+llama_cpp_rebuild: false
+llama_cpp_models: []

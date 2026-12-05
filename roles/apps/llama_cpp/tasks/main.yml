@@ -1,0 +1,108 @@
+---
+- name: Ensure llama.cpp build prerequisites are installed
+  community.general.pacman:
+    name:
+      - git
+      - cmake
+      - base-devel
+      - cuda
+    state: present
+  become: true
+
+- name: Ensure llama.cpp source, config, model, and user unit directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0755"
+  loop:
+    - "/home/{{ primary_user }}/.local/src"
+    - "{{ llama_cpp_config_dir }}"
+    - "/home/{{ primary_user }}/.config/systemd/user"
+    - "{{ llama_cpp_models_dir }}"
+  become: true
+
+- name: Clone llama.cpp repository
+  ansible.builtin.git:
+    repo: "{{ llama_cpp_repo }}"
+    dest: "{{ llama_cpp_src_dir }}"
+    update: "{{ llama_cpp_update | bool }}"
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Check whether llama-server binary exists
+  ansible.builtin.stat:
+    path: "{{ llama_cpp_src_dir }}/build/bin/llama-server"
+  register: llama_server_binary
+
+- name: Configure llama.cpp with CUDA support
+  ansible.builtin.command:
+    argv:
+      - cmake
+      - -B
+      - build
+      - -DGGML_CUDA=ON
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+    chdir: "{{ llama_cpp_src_dir }}"
+  environment:
+    PATH: "/opt/cuda/bin:{{ ansible_facts['env']['PATH'] | default('/usr/local/bin:/usr/bin') }}"
+  when: not llama_server_binary.stat.exists or (llama_cpp_rebuild | bool)
+  changed_when: true
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Build llama.cpp
+  ansible.builtin.command:
+    argv:
+      - cmake
+      - --build
+      - build
+      - --config
+      - Release
+      - -j
+      - "{{ ansible_facts['processor_nproc'] | default(8) }}"
+    chdir: "{{ llama_cpp_src_dir }}"
+  environment:
+    PATH: "/opt/cuda/bin:{{ ansible_facts['env']['PATH'] | default('/usr/local/bin:/usr/bin') }}"
+  when: not llama_server_binary.stat.exists or (llama_cpp_rebuild | bool)
+  changed_when: true
+  become: true
+  become_user: "{{ primary_user }}"
+
+- name: Deploy llama.cpp models preset configuration
+  ansible.builtin.template:
+    src: models.ini.j2
+    dest: "{{ llama_cpp_config_dir }}/models.ini"
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0644"
+  become: true
+
+- name: Deploy on-demand llama-ai systemd user unit
+  ansible.builtin.template:
+    src: llama-ai.service.j2
+    dest: "/home/{{ primary_user }}/.config/systemd/user/llama-ai.service"
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0644"
+  become: true
+
+- name: Manage CUDA/llama.cpp PATH and AI stack aliases in ~/.bashrc
+  ansible.builtin.blockinfile:
+    path: "/home/{{ primary_user }}/.bashrc"
+    create: true
+    owner: "{{ primary_user }}"
+    group: "{{ primary_user }}"
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: llama.cpp and CUDA"
+    block: |
+      export PATH="/opt/cuda/bin:$PATH"
+      export PATH="$HOME/.local/src/llama.cpp/build/bin:$PATH"
+
+      # Local AI coding stack toggles
+      alias ai-on='systemctl --user start llama-ai.service && systemctl --user status llama-ai.service --no-pager'
+      alias ai-off='systemctl --user stop llama-ai.service && echo "AI stack stopped (VRAM freed)"'
+      alias ai-status='systemctl --user status llama-ai.service --no-pager && nvidia-smi'
+  become: true

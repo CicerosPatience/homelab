@@ -1,0 +1,191 @@
+---
+# Host configuration and live setup documentation for zeus (EndeavourOS / Arch Linux)
+
+arch_hostname: zeus
+primary_user: andrew
+# Note: nordvpn group is added by roles/apps/nordvpn after nordvpn-bin creates the group
+primary_user_base_groups:
+  - wheel
+  - sys
+  - rfkill
+
+arch_timezone: Europe/London
+arch_locale: en_GB.UTF-8
+arch_vconsole_keymap: us
+arch_enable_sshd: true
+
+arch_sddm_session: plasma
+
+arch_network_connection: "Wired connection 1"
+arch_network_interface: enp3s0
+arch_network_firewall_zone: home
+arch_lan_dns_ip: "{{ lookup('env', 'TECHNITIUM_DNS_IP') | default('', true) }}"
+
+arch_data_mounts:
+  - path: /run/media/andrew/wolf0
+    src: LABEL=wolf0
+    fstype: ext4
+    opts: "defaults,nofail"
+    passno: "1"
+  - path: /run/media/andrew/wolf1
+    src: LABEL=wolf1
+    fstype: ext4
+    opts: "defaults,nofail"
+    passno: "1"
+
+arch_native_packages:
+  # Core / CLI / admin
+  - base-devel
+  - pacman-contrib
+  - openssh
+  - firewalld
+  - firewall-applet
+  - nfs-utils
+  - smartmontools
+  - fwupd
+  - glances
+  - duf
+  - inxi
+  - jq
+  - meld
+  - tldr
+  - rsync
+  - unzip
+  - unrar
+  - wget
+  - plocate
+  - reflector
+  - bash-completion
+  - less
+  - nano
+  - nano-syntax-highlighting
+  - shfmt
+  # Dev / AI runtimes
+  - git
+  - git-lfs
+  - github-cli
+  - cmake
+  - python
+  - python-huggingface-hub
+  - nodejs
+  - npm
+  - rust
+  - dotnet-sdk-10.0
+  - opencode
+  - opencode-desktop
+  # Desktop / Media / Remote
+  - feishin
+  - spotify-launcher
+  - rustdesk
+  - handbrake
+  - haruna
+  - picard
+  - libdvdcss
+  - pavucontrol
+  - kdeconnect
+  - simple-scan
+  - spectacle
+  - okular
+  - gwenview
+  - kate
+  - konsole
+  - dolphin
+  - dolphin-plugins
+  - ark
+  # Printing
+  - cups
+  - cups-pdf
+  - cups-filters
+  - cups-browsed
+  - gutenprint
+  - foomatic-db
+  - foomatic-db-engine
+  - foomatic-db-gutenprint-ppds
+  - foomatic-db-nonfree
+  - foomatic-db-nonfree-ppds
+  - foomatic-db-ppds
+  - system-config-printer
+  - print-manager
+
+arch_aur_packages:
+  - 1password
+  - visual-studio-code-bin
+  - antigravity
+  - github-copilot-app-bin
+  - github-desktop-bin
+  - microsoft-edge-stable-bin
+  - zapzap
+  - filebot
+
+arch_hardware_kernel_packages:
+  - linux-lts
+  - linux-lts-headers
+  - linux-headers
+
+arch_hardware_nvidia_packages:
+  - nvidia-open
+  - nvidia-open-lts
+  - nvidia-hook
+  - nvidia-inst
+  - cuda
+  - lib32-nvidia-utils
+
+arch_hardware_aur_packages:
+  - xone-dkms
+  - xone-dongle-firmware
+  - splix
+
+arch_firewall_zone: home
+arch_firewall_interface: enp3s0
+arch_firewall_services:
+  - ssh
+  - mdns
+  - samba-client
+  - dhcpv6-client
+  - sunshine
+
+gaming_native_packages:
+  - steam
+  - wine
+  - winetricks
+  - mame-tools
+  - flatpak
+
+gaming_aur_packages:
+  - yarc-launcher
+  - extract-xiso
+  - libray
+  - pkg2zip
+  - ps3-disc-dumper
+  - ps3dec-git
+
+gaming_emulation_root: "/home/{{ primary_user }}/Emulation"
+gaming_emulation_storage_root: "/run/media/{{ primary_user }}/wolf0/Emulation"
+gaming_applications_dir: "/home/{{ primary_user }}/Applications"
+
+llama_cpp_repo: "https://github.com/ggml-org/llama.cpp.git"
+llama_cpp_src_dir: "/home/{{ primary_user }}/.local/src/llama.cpp"
+llama_cpp_models_dir: "/home/{{ primary_user }}/.local/share/models"
+llama_cpp_host: "127.0.0.1"
+llama_cpp_port: 8081
+llama_cpp_models:
+  - name: qwen3.5-9b
+    file: Qwen3.5-9B-Q4_K_M.gguf
+    n_gpu_layers: 99
+    ctx_size: 32768
+    cache_type_k: q8_0
+    cache_type_v: q8_0
+    flash_attn: "on"
+    jinja: true
+  - name: qwen3.8-27b
+    file: Qwen3.8-27B-UD-Q4_K_M.gguf
+    n_gpu_layers: 30
+    ctx_size: 32768
+    cache_type_k: q8_0
+    cache_type_v: q8_0
+    flash_attn: "on"
+    threads: 12
+    jinja: true
+
+workstation_git_user_name: "Andrew St. Yves"
+workstation_git_user_email: "{{ lookup('env', 'GIT_USER_EMAIL') | default('', true) }}"

@@ -1,0 +1,22 @@
+---
+primary_user: andrew
+
+gaming_native_packages:
+  - steam
+  - wine
+  - winetricks
+  - mame-tools
+  - flatpak
+
+gaming_aur_packages:
+  - yarc-launcher
+  - extract-xiso
+  - libray
+  - pkg2zip
+  - ps3-disc-dumper
+  - ps3dec-git
+
+gaming_emulation_root: "/home/{{ primary_user }}/Emulation"
+gaming_emulation_storage_root: "/run/media/{{ primary_user }}/wolf0/Emulation"
+gaming_applications_dir: "/home/{{ primary_user }}/Applications"
+gaming_emudeck_download_url: "https://www.emudeck.com/EmuDeck.AppImage"

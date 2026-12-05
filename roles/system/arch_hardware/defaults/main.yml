@@ -1,0 +1,20 @@
+---
+primary_user: andrew
+
+arch_hardware_kernel_packages:
+  - linux-lts
+  - linux-lts-headers
+  - linux-headers
+
+arch_hardware_nvidia_packages:
+  - nvidia-open
+  - nvidia-open-lts
+  - nvidia-hook
+  - nvidia-inst
+  - cuda
+  - lib32-nvidia-utils
+
+arch_hardware_aur_packages:
+  - xone-dkms
+  - xone-dongle-firmware
+  - splix

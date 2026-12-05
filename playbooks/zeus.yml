@@ -1,0 +1,58 @@
+---
+- name: Configure Zeus (EndeavourOS / Arch Linux Workstation)
+  hosts: zeus
+  gather_facts: true
+
+  roles:
+    # System configuration
+    - role: system/arch_base
+      tags:
+        - system
+        - base
+    - role: system/arch_packages
+      tags:
+        - system
+        - packages
+    - role: system/arch_hardware
+      tags:
+        - system
+        - hardware
+    - role: system/arch_firewall
+      tags:
+        - system
+        - firewall
+    - role: system/arch_libvirt
+      tags:
+        - system
+        - libvirt
+
+    # Application configuration
+    - role: apps/syncthing
+      vars:
+        user: "{{ primary_user }}"
+      tags:
+        - apps
+        - syncthing
+    - role: apps/nordvpn
+      tags:
+        - apps
+        - nordvpn
+    - role: apps/vibepollo
+      tags:
+        - apps
+        - vibepollo
+        - gaming
+    - role: apps/gaming_emulation
+      tags:
+        - apps
+        - gaming
+        - emulation
+    - role: apps/llama_cpp
+      tags:
+        - apps
+        - ai
+        - llama_cpp
+    - role: apps/workstation_dotfiles
+      tags:
+        - apps
+        - dotfiles

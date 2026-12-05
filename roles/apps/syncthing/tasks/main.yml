@@ -109,3 +109,82 @@
 # =======================================
 # Steam Deck
 # =======================================
+
+# =======================================
+# Arch Linux
+# =======================================
+- name: Install and configure Syncthing on Arch Linux
+  when: ansible_facts['os_family'] == 'Archlinux'
+  block:
+    - name: Install syncthing and syncthingtray
+      community.general.pacman:
+        name:
+          - syncthing
+          - syncthingtray
+        state: present
+      become: true
+
+    - name: Look up target user passwd entry
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ user }}"
+
+    - name: Set user UID and home facts
+      ansible.builtin.set_fact:
+        syncthing_user_uid: "{{ ansible_facts['getent_passwd'][user][1] }}"
+        syncthing_user_home: "{{ ansible_facts['getent_passwd'][user][4] }}"
+
+    - name: Check whether systemd user D-Bus session is active
+      ansible.builtin.stat:
+        path: "/run/user/{{ syncthing_user_uid }}/bus"
+      register: syncthing_user_bus
+
+    - name: Enable and start Syncthing user service via systemd user bus
+      ansible.builtin.systemd_service:
+        name: syncthing.service
+        scope: user
+        enabled: true
+        state: started
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ syncthing_user_uid }}"
+      when: syncthing_user_bus.stat.exists
+      become: true
+      become_user: "{{ user }}"
+
+    - name: Ensure user systemd default.target.wants directory exists when headless
+      ansible.builtin.file:
+        path: "{{ syncthing_user_home }}/.config/systemd/user/default.target.wants"
+        state: directory
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: "0755"
+      when: not syncthing_user_bus.stat.exists
+      become: true
+
+    - name: Enable Syncthing user service symlink when user D-Bus is inactive
+      ansible.builtin.file:
+        src: /usr/lib/systemd/user/syncthing.service
+        dest: "{{ syncthing_user_home }}/.config/systemd/user/default.target.wants/syncthing.service"
+        state: link
+        owner: "{{ user }}"
+        group: "{{ user }}"
+      when: not syncthing_user_bus.stat.exists
+      become: true
+
+    - name: Ensure user autostart directory exists
+      ansible.builtin.file:
+        path: "{{ syncthing_user_home }}/.config/autostart"
+        state: directory
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: "0755"
+      become: true
+
+    - name: Deploy Syncthing Tray desktop autostart entry
+      ansible.builtin.copy:
+        src: syncthingtray.desktop
+        dest: "{{ syncthing_user_home }}/.config/autostart/syncthingtray.desktop"
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: "0644"
+      become: true

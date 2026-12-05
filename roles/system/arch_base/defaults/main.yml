@@ -1,0 +1,38 @@
+---
+arch_hostname: zeus
+primary_user: andrew
+primary_user_base_groups:
+  - wheel
+  - sys
+  - rfkill
+
+arch_timezone: Europe/London
+arch_locale: en_GB.UTF-8
+arch_vconsole_keymap: us
+arch_enable_sshd: true
+
+arch_sddm_session: plasma
+
+arch_network_connection: "Wired connection 1"
+arch_network_interface: enp3s0
+arch_network_firewall_zone: home
+arch_lan_dns_ip: ""
+
+arch_data_mounts: []
+
+arch_core_services:
+  - NetworkManager.service
+  - firewalld.service
+  - bluetooth.service
+  - cups.service
+  - cups.socket
+  - cups.path
+  - avahi-daemon.service
+  - avahi-daemon.socket
+  - power-profiles-daemon.service
+  - sddm.service
+  - systemd-timesyncd.service
+
+arch_core_timers:
+  - fstrim.timer
+  - paccache.timer

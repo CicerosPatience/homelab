@@ -1,0 +1,5 @@
+---
+primary_user: andrew
+nordvpn_packages:
+  - nordvpn-bin
+  - nordvpn-gui

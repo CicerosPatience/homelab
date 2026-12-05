@@ -1,0 +1,22 @@
+---
+arch_libvirt_packages:
+  - libvirt
+  - virt-manager
+  - virt-install
+  - virt-viewer
+  - qemu-desktop
+  - qemu-img
+  - edk2-ovmf
+  - swtpm
+  - dnsmasq
+  - guestfs-tools
+
+arch_libvirt_units:
+  - libvirtd.service
+  - libvirtd.socket
+  - libvirtd-ro.socket
+  - libvirtd-admin.socket
+  - virtlockd.socket
+  - virtlockd-admin.socket
+  - virtlogd.socket
+  - virtlogd-admin.socket

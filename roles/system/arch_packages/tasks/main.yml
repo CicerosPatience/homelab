@@ -1,0 +1,16 @@
+---
+- name: Install native packages via pacman
+  community.general.pacman:
+    name: "{{ arch_native_packages }}"
+    state: present
+  when: arch_native_packages | length > 0
+  become: true
+
+- name: Install AUR packages via yay
+  kewlfft.aur.aur:
+    name: "{{ arch_aur_packages }}"
+    use: yay
+    state: present
+  when: arch_aur_packages | length > 0
+  become: true
+  become_user: "{{ primary_user }}"

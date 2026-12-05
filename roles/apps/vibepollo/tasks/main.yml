@@ -1,0 +1,84 @@
+---
+- name: Check whether Vibepollo GPG key is trusted in pacman keyring
+  ansible.builtin.command:
+    argv:
+      - pacman-key
+      - --list-keys
+      - "{{ vibepollo_gpg_key }}"
+  register: vibepollo_key_check
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Receive Vibepollo GPG key
+  ansible.builtin.command:
+    argv:
+      - pacman-key
+      - --recv-keys
+      - "{{ vibepollo_gpg_key }}"
+  when: vibepollo_key_check.rc != 0
+  changed_when: true
+  become: true
+
+- name: Locally sign Vibepollo GPG key
+  ansible.builtin.command:
+    argv:
+      - pacman-key
+      - --lsign-key
+      - "{{ vibepollo_gpg_key }}"
+  when: vibepollo_key_check.rc != 0
+  changed_when: true
+  become: true
+
+- name: Deploy /etc/pacman.d/vibepollo.conf
+  ansible.builtin.template:
+    src: vibepollo.conf.j2
+    dest: /etc/pacman.d/vibepollo.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: vibepollo_repo_conf
+  become: true
+
+- name: Include vibepollo.conf in /etc/pacman.conf
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    line: "Include = /etc/pacman.d/vibepollo.conf"
+    state: present
+  register: vibepollo_pacman_include
+  become: true
+
+- name: Install vibepollo package
+  community.general.pacman:
+    name: vibepollo
+    state: present
+    update_cache: "{{ vibepollo_repo_conf.changed or vibepollo_pacman_include.changed }}"
+  become: true
+
+- name: Ensure vibepollo-session-controller drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/vibepollo-session-controller.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy vibepollo locale systemd drop-in
+  ansible.builtin.copy:
+    src: 99-vibepollo-machine-locale.conf
+    dest: /etc/systemd/system/vibepollo-session-controller.service.d/99-vibepollo-machine-locale.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+  become: true
+
+- name: Flush handlers before enabling vibepollo service
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable vibepollo-session-controller service
+  ansible.builtin.systemd_service:
+    name: vibepollo-session-controller.service
+    enabled: true
+  become: true

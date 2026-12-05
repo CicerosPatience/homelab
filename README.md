@@ -60,14 +60,42 @@ src/<service>/
 scripts/
   validate.py          # Local validation for src/ (YAML, ports, Caddyfiles, secrets)
   validate_pr_title.py # Conventional Commit PR title validator
-  *.sh / *.ps1         # Bootstrap scripts
-playbooks/             # Legacy Ansible playbooks (may be stale)
-roles/                 # Legacy Ansible roles (may be stale)
-inventory.yml          # Legacy Ansible inventory (may be stale)
+  *.sh / *.ps1         # Bootstrap scripts (Arch, Ubuntu control node, Windows node)
+host_vars/             # Host-specific Ansible variables (zeus.yml)
+playbooks/             # Ansible playbooks (zeus.yml, hermes.yml)
+roles/                 # Ansible roles (system/arch_*, system/windows_*, apps/*)
+inventory.yml          # Ansible inventory (linux & windows groups)
+requirements.yml       # Ansible Galaxy collections
+ansible.cfg            # Ansible configuration
 AGENTS.md              # Repository conventions and guardrails for AI agents
 ```
 
 See [`.env.example`](.env.example) for the shared environment variables used by Caddy and Portainer.
+
+## Ansible (`zeus`)
+
+`zeus` is an EndeavourOS / Arch Linux workstation managed via [`playbooks/zeus.yml`](playbooks/zeus.yml) and [`host_vars/zeus.yml`](host_vars/zeus.yml).
+
+1. **Bootstrap Ansible & collections on Arch/EndeavourOS:**
+   ```bash
+   ./scripts/prep_arch_control_node.sh
+   ```
+2. **Optional environment variables (never committed to git):**
+   ```bash
+   export TECHNITIUM_DNS_IP="<lan-dns-ip>"
+   export GIT_USER_EMAIL="<your-git-email>"
+   ```
+3. **Run (dry run first):**
+   ```bash
+   # Local dry run on zeus
+   ansible-playbook playbooks/zeus.yml -c local --check --diff --ask-become-pass
+
+   # Local apply on zeus
+   ansible-playbook playbooks/zeus.yml -c local --ask-become-pass
+
+   # Remote SSH apply from a control node
+   ansible-playbook playbooks/zeus.yml --ask-become-pass
+   ```
 
 ## Validation
 

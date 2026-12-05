@@ -1,0 +1,9 @@
+---
+arch_firewall_zone: home
+arch_firewall_interface: enp3s0
+arch_firewall_services:
+  - ssh
+  - mdns
+  - samba-client
+  - dhcpv6-client
+  - sunshine
